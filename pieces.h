@@ -20,7 +20,7 @@
 #include <cstddef>
 #include <cassert>
 
-#define numPieces 7
+constexpr uint8_t numPieces = 7;
 
 struct PieceRotation
 {
@@ -36,7 +36,7 @@ struct PieceData
     PieceRotation rotations[4];
 };
 
-PieceData piecesData[numPieces] = {
+static PieceData piecesData[numPieces] = {
     // I
     {
             2,

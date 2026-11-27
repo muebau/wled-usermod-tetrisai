@@ -21,8 +21,6 @@
 #include "tetrisbag.h"
 #include "tetrisai.h"
 
-using namespace std;
-
 class TetrisAIGame
 {
 private:

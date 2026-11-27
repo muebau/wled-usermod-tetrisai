@@ -16,8 +16,6 @@
 #include <vector>
 #include "pieces.h"
 
-using namespace std;
-
 class GridBW
 {
 private:

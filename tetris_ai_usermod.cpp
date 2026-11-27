@@ -1,6 +1,4 @@
 #include "wled.h"
-#include "FX.h"
-#include "fcn_declare.h"
 
 #include "tetrisaigame.h"
 // By: muebau
@@ -10,7 +8,7 @@
 #define USERMOD_ID_TETRISAI USERMOD_ID_UNSPECIFIED
 #endif
 
-bool noFlashOnClear = false;
+static bool noFlashOnClear = false;
 
 typedef struct TetrisAI_data
 {
@@ -32,7 +30,7 @@ typedef struct TetrisAI_data
   uint16_t effectHeight;
 } tetrisai_data;
 
-void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
+static void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
 {
   SEGMENT.fill(SEGCOLOR(1));
 
@@ -117,7 +115,7 @@ void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
 ////////////////////////////
 //     2D Tetris AI       //
 ////////////////////////////
-void mode_2DTetrisAI()
+static void mode_2DTetrisAI()
 {
   if (!strip.isMatrix || !SEGENV.allocateData(sizeof(tetrisai_data)))
   {
@@ -132,7 +130,7 @@ void mode_2DTetrisAI()
 
   //range 0 - 1024ms => 1024/255 ~ 4
   uint16_t msDelayMove = 1024 - (4 * SEGMENT.speed);
-  int16_t msDelayGameOver = msDelayMove / 4;
+  uint16_t msDelayGameOver = msDelayMove / 4;
 
   //range 0 - 2 (not including current)
   uint8_t nLookAhead = SEGMENT.intensity ? (SEGMENT.intensity >> 7) + 2 : 1;
@@ -266,7 +264,7 @@ private:
   static const char _name[];
 
 public:
-  void setup()
+  void setup() override
   {
     strip.addEffect(255, &mode_2DTetrisAI, _data_FX_MODE_2DTETRISAI);
   }
@@ -285,12 +283,12 @@ public:
     return configComplete;
   }
 
-  void loop()
+  void loop() override
   {
 
   }
 
-  uint16_t getId()
+  uint16_t getId() override
   {
     return USERMOD_ID_TETRISAI;
   }

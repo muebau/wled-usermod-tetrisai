@@ -18,8 +18,6 @@
 #include "gridbw.h"
 #include "gridcolor.h"
 
-using namespace std;
-
 class GridColor
 {
 private:

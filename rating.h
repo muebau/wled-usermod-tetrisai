@@ -20,8 +20,6 @@
 #include <vector>
 #include "rating.h"
 
-using namespace std;
-
 class Rating
 {
 private:

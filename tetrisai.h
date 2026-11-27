@@ -16,8 +16,6 @@
 #include "gridbw.h"
 #include "rating.h"
 
-using namespace std;
-
 class TetrisAI
 {
 private:
@@ -47,7 +45,7 @@ public:
         rating->fullLines = 0;
         rating->bumpiness = 0;
         rating->aggregatedHeight = 0;
-        fill(rating->lineHights.begin(), rating->lineHights.end(), 0);
+        std::fill(rating->lineHights.begin(), rating->lineHights.end(), 0);
 
         uint32_t columnvector = 0x0;
         uint32_t lastcolumnvector = 0x0;
@@ -119,7 +117,7 @@ public:
 
     void findBestMove(GridBW grid, Piece *piece)
     {
-        vector<Piece> pieces = {*piece};
+        std::vector<Piece> pieces = {*piece};
         findBestMove(grid, &pieces);
         *piece = pieces[0];
     }
