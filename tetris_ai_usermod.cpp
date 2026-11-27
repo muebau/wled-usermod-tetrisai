@@ -76,7 +76,6 @@ static void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
       SEGMENT.setPixelColorXY(tetrisai_data->segOffsetX + index_x, tetrisai_data->segOffsetY + index_y - 4, color);
     }
   }
-  tetrisai_data->colorOffset += tetrisai_data->colorInc;
 
   //NEXT PIECE AREA
   if (tetrisai_data->showNext)
@@ -228,6 +227,7 @@ static void mode_2DTetrisAI()
     if (strip.now - tetrisai_data->lastTime > msDelayMove)
     {
       drawGrid(&tetrisai_data->tetris, tetrisai_data);
+      tetrisai_data->colorOffset += tetrisai_data->colorInc;
       tetrisai_data->lastTime = strip.now;
       tetrisai_data->tetris.poll();
     }
@@ -237,6 +237,7 @@ static void mode_2DTetrisAI()
     if (strip.now - tetrisai_data->lastTime > msDelayGameOver)
     {
       drawGrid(&tetrisai_data->tetris, tetrisai_data);
+      tetrisai_data->colorOffset += tetrisai_data->colorInc;
       tetrisai_data->lastTime = strip.now;
       tetrisai_data->tetris.poll();
     }
