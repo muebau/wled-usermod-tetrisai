@@ -9,6 +9,9 @@
 #endif
 
 static bool noFlashOnClear = false;
+static constexpr int MIN_GRID_WIDTH = 2;    // narrowest grid in which every piece has a rotation that fits
+static constexpr int MAX_GRID_WIDTH = 32;   // grid rows are stored as 32 bit masks
+static constexpr int MAX_GRID_HEIGHT = 251; // 255 minus the 4 hidden rows on top (row indices are uint8_t)
 
 typedef struct TetrisAI_data
 {
@@ -149,9 +152,9 @@ static void mode_2DTetrisAI()
     tetrisai_data->showNext = SEGMENT.check1;
     tetrisai_data->showBorder = SEGMENT.check2;
 
-    //not more than 32 columns and 255 rows as this is the limit of this implementation
-    uint8_t gridWidth = cols > 32 ? 32 : cols;
-    uint8_t gridHeight = rows > 255 ? 255 : rows;
+    //not more than 32 columns and 251 rows as this is the limit of this implementation
+    int gridWidth = cols > MAX_GRID_WIDTH ? MAX_GRID_WIDTH : cols;
+    uint8_t gridHeight = rows > MAX_GRID_HEIGHT ? MAX_GRID_HEIGHT : rows;
 
     tetrisai_data->effectWidth = 0;
     tetrisai_data->effectHeight = 0;
@@ -178,6 +181,9 @@ static void mode_2DTetrisAI()
         tetrisai_data->effectWidth += 1;
       }
     }
+
+    // keep a playable grid on very narrow segments (the 'next' section gets clipped)
+    if (gridWidth < MIN_GRID_WIDTH) gridWidth = MIN_GRID_WIDTH;
 
     tetrisai_data->effectWidth += gridWidth;
     tetrisai_data->effectHeight += gridHeight;
