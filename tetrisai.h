@@ -139,6 +139,10 @@ public:
         Rating curRating(grid.width);
         Rating deeperRating(grid.width);
         Piece piece = *start;
+        bool moveFound = false;
+
+        // stays at the lowest score if no move fits at all (game over)
+        bestRating->reset();
 
         // for every rotation of the piece
         for (piece.rotation = 0; piece.rotation < piece.pieceData->rotCount; piece.rotation++)
@@ -152,8 +156,11 @@ public:
             {
                 //todo optimise by the use of the previous grids height
                 piece.landingY = 0;
-                //will set landingY to final position
-                grid.findLandingPosition(&piece);
+                //will set landingY to final position, skip moves that do not fit at all
+                if (!grid.findLandingPosition(&piece))
+                {
+                    continue;
+                }
 
                 // draw piece
                 grid.placePiece(&piece, piece.x, piece.landingY);
@@ -173,14 +180,15 @@ public:
                 // eraese piece
                 grid.erasePiece(&piece, piece.x, piece.landingY);
 
-                if(findWorstMove)
+                if (!moveFound)
                 {
-                    //init rating for worst
-                    if(bestRating->score == -FLT_MAX)
-                    {
-                        bestRating->score = FLT_MAX;
-                    }
-
+                    // the first move that fits is the best (or worst) one so far
+                    moveFound = true;
+                    *bestRating = curRating;
+                    (*start) = piece;
+                }
+                else if(findWorstMove)
+                {
                     // update if we found a worse one
                     if (bestRating->score > curRating.score)
                     {
