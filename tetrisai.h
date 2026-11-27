@@ -60,7 +60,7 @@ public:
             }
 
             //if column vector is full we found the minimal height (or it stays zero)
-            if (rating->minHeight == 0 && (columnvector == (uint32_t)((1 << grid.width) - 1)))
+            if (rating->minHeight == 0 && (columnvector == (grid.width >= 32 ? UINT32_MAX : (1U << grid.width) - 1)))
             {
                 rating->minHeight = grid.height - row;
             }
