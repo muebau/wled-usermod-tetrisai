@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WLED with Tetris AI - web installer</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+    h1 { margin-bottom: 0.2rem; }
+    .version { color: #666; margin-top: 0; }
+    .warning { background: #fff4e5; border-left: 4px solid #f0a020; padding: 0.6rem 0.9rem; }
+    esp-web-install-button { display: inline-block; margin: 1rem 0; }
+    code { background: #f2f2f2; padding: 0 0.25rem; }
+  </style>
+</head>
+<body>
+  <h1>WLED with Tetris AI</h1>
+  <p class="version" id="version">&nbsp;</p>
+
+  <p>Installs the official <a href="https://github.com/wled/WLED">WLED</a> release (with AudioReactive, like the official build)
+    plus the <a href="https://github.com/muebau/wled-usermod-tetrisai">Tetris AI usermod</a>: a self-playing Tetris game as effect 'Tetris AI' for 2D matrices.</p>
+
+  <p class="warning">PHOTOSENSITIVE EPILEPSY WARNING: by default the effect flashes complete lines before they are removed.
+    This can be disabled in the usermod settings (<code>noFlashOnClear</code>).</p>
+
+  <esp-web-install-button manifest="manifest.json">
+    <span slot="unsupported">Your browser does not support Web Serial: please use Chrome or Edge on a desktop computer.</span>
+    <span slot="not-allowed">Web Serial needs a secure (https) connection.</span>
+  </esp-web-install-button>
+
+  <h2>How to</h2>
+  <ol>
+    <li>Connect your ESP32 or ESP8266 (4 MB flash) via USB and click <b>Connect</b>.</li>
+    <li>Choose the serial port of your board. A new install offers to erase the device; this removes all WLED settings and presets.</li>
+    <li>After flashing you can enter your Wi-Fi credentials right here (Improv), or connect to the access point <code>WLED-AP</code> (password <code>wled1234</code>).</li>
+    <li>Set up your matrix in WLED (Settings, 2D Configuration) and select the effect 'Tetris AI'.</li>
+  </ol>
+
+  <h2>Updates without USB</h2>
+  <p>The <a href="https://github.com/muebau/wled-usermod-tetrisai/releases">releases</a> contain the firmware files for WLED's
+    own update page (Settings, Security &amp; Updates, Manual OTA update). The release names match the official builds
+    (ESP32, ESP8266): you can switch between official WLED and this build; an official update removes Tetris AI again.</p>
+
+  <p>Source code: WLED (EUPL-1.2) and the usermod (EUPL-1.2), see the links above.</p>
+
+  <script>
+    fetch('manifest.json').then(r => r.json()).then(m => {
+      document.getElementById('version').textContent = 'Tetris AI ' + m.usermod + ' with WLED ' + m.wled;
+    }).catch(() => {});
+  </script>
+</body>
+</html>

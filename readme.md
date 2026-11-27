@@ -9,6 +9,12 @@ Licensed under the [EUPL-1.2](LICENSE), like WLED.
 
 ## Installation
 
+### Web installer (no compiling)
+
+**https://muebau.github.io/wled-usermod-tetrisai/** installs the latest official WLED release (with AudioReactive) plus this usermod on an ESP32 or ESP8266 with 4 MB flash, directly from Chrome or Edge. The [releases](https://github.com/muebau/wled-usermod-tetrisai/releases) contain the same firmware for WLED's OTA update page.
+
+### Your own build
+
 Add the usermod to your build in `platformio_override.ini` in the WLED folder:
 
 ```ini

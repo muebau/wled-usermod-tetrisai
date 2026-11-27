@@ -1,0 +1,198 @@
+name: Release firmware and web installer
+
+# Builds the latest official WLED release with this usermod, attaches the firmware
+# to the GitHub release of this repository and publishes the web installer on
+# GitHub Pages (the firmware is hosted next to the page, as ESP Web Tools needs it
+# on the same origin).
+#
+# Runs when a release is published, weekly (only if WLED published a new release
+# since the last deployment) and on demand.
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '0 5 * * 2'   # Tuesday 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      wled: ${{ steps.versions.outputs.wled }}
+      tag: ${{ steps.versions.outputs.tag }}
+      build: ${{ steps.versions.outputs.build }}
+    steps:
+      - name: Determine versions
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manifest.json
+        run: |
+          wled=$(gh api repos/wled/WLED/releases/latest --jq .tag_name)
+          if [ "$EVENT" = "release" ]; then
+            tag="$RELEASE_TAG"
+          else
+            tag=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>/dev/null || true)
+          fi
+          build=true
+          [ -z "$tag" ] && build=false
+          if [ "$EVENT" = "schedule" ]; then
+            deployed=$(curl -fsSL "$PAGES_URL" | jq -r .wled 2>/dev/null || true)
+            [ "$deployed" = "$wled" ] && build=false
+          fi
+          echo "WLED $wled, usermod $tag, build $build"
+          echo "wled=$wled" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    name: Build ${{ matrix.chip }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - env: esp32dev
+            chip: esp32
+          - env: nodemcuv2
+            chip: esp8266
+
+    steps:
+      - name: Checkout usermod
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          path: usermod
+          persist-credentials: false
+
+      - name: Checkout WLED
+        uses: actions/checkout@v6
+        with:
+          repository: wled/WLED
+          ref: ${{ needs.prepare.outputs.wled }}
+          path: WLED
+          persist-credentials: false
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-release-${{ matrix.env }}-${{ hashFiles('WLED/platformio.ini') }}
+          restore-keys: pio-release-${{ matrix.env }}-
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      # same environment as the official release build, plus this usermod
+      - name: Configure build
+        run: |
+          {
+            echo '[env:release]'
+            echo 'extends = env:${{ matrix.env }}'
+            echo 'custom_usermods = ${env:${{ matrix.env }}.custom_usermods}'
+            echo '  wled-usermod-tetrisai = symlink://${{ github.workspace }}/usermod'
+          } >> WLED/platformio_override.ini
+          cat WLED/platformio_override.ini
+
+      - name: Build
+        run: platformio run -d WLED -e release
+
+      - name: Collect firmware
+        run: |
+          out="fw/${{ matrix.chip }}"
+          mkdir -p "$out"
+          cp WLED/.pio/build/release/firmware.bin "$out/"
+          if [ "${{ matrix.chip }}" = "esp32" ]; then
+            cp WLED/.pio/build/release/bootloader.bin WLED/.pio/build/release/partitions.bin "$out/"
+            cp "$(find ~/.platformio/packages -path '*framework-arduinoespressif32*' -name boot_app0.bin | head -1)" "$out/"
+          fi
+          ls -l "$out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ matrix.chip }}
+          path: fw
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout installer page
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fw-*
+          merge-multiple: true
+          path: fw
+
+      - name: Assemble site and release files
+        env:
+          WLED: ${{ needs.prepare.outputs.wled }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          pip install esptool
+          mkdir -p site/firmware release
+          cp installer/index.html site/
+          cp -r fw/esp32 fw/esp8266 site/firmware/
+          # ESP Web Tools manifest: one build per chip family, parts at their flash offsets
+          python3 - <<'EOF'
+          import json, os
+          manifest = {
+              "name": "WLED with Tetris AI",
+              "version": f"{os.environ['TAG']} (WLED {os.environ['WLED']})",
+              "usermod": os.environ["TAG"],
+              "wled": os.environ["WLED"],
+              "home_assistant_domain": "wled",
+              "new_install_prompt_erase": True,
+              "builds": [
+                  {"chipFamily": "ESP32", "parts": [
+                      {"path": "firmware/esp32/bootloader.bin", "offset": 4096},
+                      {"path": "firmware/esp32/partitions.bin", "offset": 32768},
+                      {"path": "firmware/esp32/boot_app0.bin", "offset": 57344},
+                      {"path": "firmware/esp32/firmware.bin", "offset": 65536}]},
+                  {"chipFamily": "ESP8266", "parts": [
+                      {"path": "firmware/esp8266/firmware.bin", "offset": 0}]},
+              ],
+          }
+          json.dump(manifest, open("site/manifest.json", "w"), indent=2)
+          EOF
+          # release files: app images for WLED's OTA update, a complete image for esptool (offset 0)
+          base="WLED_${WLED#v}_TetrisAI_${TAG}"
+          cp fw/esp32/firmware.bin "release/${base}_ESP32.bin"
+          cp fw/esp8266/firmware.bin "release/${base}_ESP8266.bin"
+          python3 -m esptool --chip esp32 merge_bin -o "release/${base}_ESP32_full_flash_at_0x0.bin" \
+            0x1000 fw/esp32/bootloader.bin 0x8000 fw/esp32/partitions.bin 0xe000 fw/esp32/boot_app0.bin 0x10000 fw/esp32/firmware.bin
+          ls -l site site/firmware/* release
+
+      - name: Attach files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" release/*.bin --clobber -R "${{ github.repository }}"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy web installer
+        id: deploy
+        uses: actions/deploy-pages@v4
