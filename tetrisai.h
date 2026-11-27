@@ -66,7 +66,7 @@ public:
             }
 
             //line full if all ones in mask :-)
-            if (grid.isLineReadyForRemoval(row))
+            if (grid.isLineFull(row))
             {
                 rating->fullLines++;
             }
@@ -135,7 +135,7 @@ public:
 
     void findBestMove(GridBW grid, std::vector<Piece>::iterator start, std::vector<Piece>::iterator end, Rating* bestRating)
     {
-        grid.cleanupFullLines();
+        grid.removeFullLines();
         Rating curRating(grid.width);
         Rating deeperRating(grid.width);
         Piece piece = *start;
