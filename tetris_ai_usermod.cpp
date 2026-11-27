@@ -5,6 +5,11 @@
 #include "tetrisaigame.h"
 // By: muebau
 
+// the usermod ID is defined in WLED's const.h, in case a WLED version does not have it
+#ifndef USERMOD_ID_TETRISAI
+#define USERMOD_ID_TETRISAI USERMOD_ID_UNSPECIFIED
+#endif
+
 bool noFlashOnClear = false;
 
 typedef struct TetrisAI_data
@@ -291,7 +296,7 @@ public:
   }
 };
 
-const char TetrisAIUsermod::_name[] PROGMEM = "TetrisAI_v2";
+const char TetrisAIUsermod::_name[] PROGMEM = "TetrisAI";
 
-static TetrisAIUsermod tetrisai_v2;
-REGISTER_USERMOD(tetrisai_v2);
+static TetrisAIUsermod tetrisAIUsermod;
+REGISTER_USERMOD(tetrisAIUsermod);

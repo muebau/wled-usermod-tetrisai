@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * 1'   # weekly, Monday 04:00 UTC: catch changes in WLED
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build against WLED ${{ matrix.wled }} (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wled: [main, 16_x]
+        env: [esp32dev, nodemcuv2]
+
+    steps:
+      - name: Checkout usermod
+        uses: actions/checkout@v6
+        with:
+          path: usermod
+          persist-credentials: false
+
+      - name: Checkout WLED
+        uses: actions/checkout@v6
+        with:
+          repository: wled/WLED
+          ref: ${{ matrix.wled }}
+          path: WLED
+          persist-credentials: false
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.wled }}-${{ matrix.env }}-${{ hashFiles('WLED/platformio.ini') }}
+          restore-keys: pio-${{ matrix.wled }}-${{ matrix.env }}-
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Configure usermod build
+        run: |
+          printf '[env:ci]\nextends = env:${{ matrix.env }}\ncustom_usermods = wled-usermod-tetrisai = symlink://${{ github.workspace }}/usermod\n' \
+            >> WLED/platformio_override.ini
+
+      - name: Build
+        run: platformio run -d WLED -e ci

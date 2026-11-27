@@ -1,17 +1,29 @@
 # Tetris AI effect usermod
 
-This usermod adds a self-playing Tetris game as an 'effect'. The mod requires version 0.14 or higher as it relies on matrix support. The effect was tested on an ESP32 4MB with a WS2812B 16x16 matrix.
+This usermod adds a self-playing Tetris game as an 'effect' to [WLED](https://github.com/wled/WLED). It requires WLED 16.0 or newer (usermods as PlatformIO libraries) and a 2D matrix set-up. The effect was tested on an ESP32 4MB with a WS2812B 16x16 matrix.
 
 PHOTOSENSITIVE EPILEPSY WARNING: By default the effect features a flashing animation on line clear. This can be disabled
 from the usermod settings page in WLED.
 
-## Installation 
+Licensed under the [EUPL-1.2](LICENSE), like WLED.
 
-To activate the usermod, add the following line to your platformio_override.ini
-`custom_usermods = tetrisai_v2`
-The effect will then become available under the name 'Tetris AI'. If you are running out of flash memory, use a different memory layout (e.g. [WLED_ESP32_4MB_256KB_FS.csv](https://github.com/wled-dev/WLED/blob/main/tools/WLED_ESP32_4MB_256KB_FS.csv)).
+## Installation
 
-If needed simply add to `platformio_override.ini`:
+Add the usermod to your build in `platformio_override.ini` in the WLED folder:
+
+```ini
+[env:esp32dev_tetrisai]
+extends = env:esp32dev
+custom_usermods =
+  ${env:esp32dev.custom_usermods}
+  wled-usermod-tetrisai = https://github.com/muebau/wled-usermod-tetrisai.git
+```
+
+Coming from the `TetrisAI_v2` usermod that was part of the WLED repository? Replace `TetrisAI_v2` in `custom_usermods` with the entry above. The usermod settings are stored under the new name `TetrisAI` and start with their defaults.
+
+Append `#<tag>` to the URL to use a specific release. For local development, clone this repository next to WLED and use `symlink:///absolute/path/to/wled-usermod-tetrisai` instead of the URL.
+
+The effect will then become available under the name 'Tetris AI'. If you are running out of flash memory, use a different memory layout (e.g. [WLED_ESP32_4MB_256KB_FS.csv](https://github.com/wled/WLED/blob/main/tools/WLED_ESP32_4MB_256KB_FS.csv)):
 
 ```ini
 board_build.partitions = tools/WLED_ESP32_4MB_256KB_FS.csv
