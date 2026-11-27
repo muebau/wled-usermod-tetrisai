@@ -221,18 +221,23 @@ static void mode_2DTetrisAI()
 
   // the segment data may have been moved or copied since the last frame
   tetris->attach(gameBuffer);
-  tetris->ai.beamWidth = beamWidth;
 
-  // a new game starts with the default weights, so apply the intelligence again
-  if (newGame || tetrisai_data->intelligence != SEGMENT.custom1)
+  // change the settings of the AI between searches only (a search can take several frames)
+  if (!tetris->ai.searching)
   {
-    tetrisai_data->intelligence = SEGMENT.custom1;
-    float dui = 0.2f - (0.2f * (tetrisai_data->intelligence / 255.0f));
+    tetris->ai.beamWidth = beamWidth;
 
-    tetris->ai.aHeight = -0.510066f + dui;
-    tetris->ai.fullLines = 0.760666f - dui;
-    tetris->ai.holes = -0.35663f + dui;
-    tetris->ai.bumpiness = -0.184483f + dui;
+    // a new game starts with the default weights, so apply the intelligence again
+    if (newGame || tetrisai_data->intelligence != SEGMENT.custom1)
+    {
+      tetrisai_data->intelligence = SEGMENT.custom1;
+      float dui = 0.2f - (0.2f * (tetrisai_data->intelligence / 255.0f));
+
+      tetris->ai.aHeight = -0.510066f + dui;
+      tetris->ai.fullLines = 0.760666f - dui;
+      tetris->ai.holes = -0.35663f + dui;
+      tetris->ai.bumpiness = -0.184483f + dui;
+    }
   }
 
   if (tetris->state == TetrisAIGame::CLEAR_LINES && tetris->grid.gridBW.hasFullLines(HIDDEN_ROWS))
@@ -306,7 +311,13 @@ static void mode_2DTetrisAI()
       }
       tetris->ai.findWorstMove = mistake;
     }
-    tetris->poll();
+
+    // search for half a frame, the search continues in the next frame (keeps WLED responsive on large grids)
+    unsigned long searchStart = micros();
+    do
+    {
+      tetris->poll();
+    } while (tetris->state == TetrisAIGame::FIND_BEST_MOVE && micros() - searchStart < FRAMETIME * 500UL);
     // AI: end
   }
   else

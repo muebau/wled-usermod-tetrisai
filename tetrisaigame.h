@@ -137,10 +137,11 @@ public:
                 {
                     ai.startSearch(grid.gridBW, bag.piecesQueue, searchGrids);
                 }
-                while (!ai.searchStep(grid.gridBW.width, grid.gridBW.height, bag.piecesQueue, nLookAhead, searchGrids))
+                // one move of the current piece per poll, so the caller can spread the search over several frames
+                if (ai.searchStep(grid.gridBW.width, grid.gridBW.height, bag.piecesQueue, nLookAhead, searchGrids))
                 {
+                    state = ANIMATE_MOVE;
                 }
-                state = ANIMATE_MOVE;
                 break;
             case ANIMATE_MOVE:
                 if (!animateFall(false))
