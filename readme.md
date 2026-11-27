@@ -37,7 +37,7 @@ It is best to set the background color to black 🖤, the border color to light 
 
 #### Sliders
 
-* speed: speed the game plays
+* speed: speed the game plays (at maximum speed the game over screen is shown at once, useful for very large grids)
 * look ahead: how many pieces is the AI allowed to know the next pieces (0 - 2)
 * intelligence: how good the AI will play
 * Rotate color: make the colors shift (rotate) every few moves
