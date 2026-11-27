@@ -302,6 +302,7 @@ private:
 public:
   void setup() override
   {
+    srand(hw_random()); // otherwise every boot plays the same sequence of pieces
     strip.addEffect(255, &mode_2DTetrisAI, _data_FX_MODE_2DTETRISAI);
   }
 

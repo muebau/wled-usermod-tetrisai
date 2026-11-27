@@ -62,8 +62,8 @@ public:
         uint8_t swapIdx;
         for (int index = nPieces - 1; index > 0; index--)
         {
-            //get candidate to swap
-            swapIdx = rand() % index;
+            //get candidate to swap (Fisher-Yates: the piece may also stay in place)
+            swapIdx = rand() % (index + 1);
 
             //swap it!
             temp = bag[swapIdx];
