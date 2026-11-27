@@ -49,9 +49,16 @@ It is best to set the background color to black 🖤, the border color to light 
 * show border: if true an additional column of 1 pixel is used to draw a border between the grid and the next pieces
 * mistakes: if true, the worst decision will be made every few moves instead of the best (see above).
 
+### Usermod settings
+
+* noFlashOnClear: show complete lines in grey instead of flashing them before they are removed
+* beamWidth: 0 (default) lets the AI look in all corners: every move of every known piece is rated. 1 - 8 makes the AI follow only this many of the best moves of each piece it looks ahead, which is much faster on wide grids with a look ahead of 2 but plays slightly worse.
+
 ## Best results
 
  If the speed is set to be a little bit faster than a good human could play with maximal intelligence and very few mistakes it makes people furious/happy at a party 😉.
 
 ## Limits
 The game grid is limited to a maximum width of 32 and a maximum height of 251 due to the internal structure of the code. On very narrow segments the grid is at least 2 columns wide; the 'next' section gets clipped then. The canvas of the effect will be centred in the segment if the segment exceeds the maximum width or height.
+
+The whole game lives in the effect data of the segment: about 0.6 KB plus (height + 4) × (width + 4 × (look ahead + 2)) bytes. On ESP8266 the effect data of all segments together is limited to 6 KB, so grids larger than about 32×100 are not possible there.

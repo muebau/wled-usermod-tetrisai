@@ -14,53 +14,31 @@
 #define __TETRISBAG_H__
 
 #include <stdint.h>
-#include <vector>
+#include <stdlib.h>
+#include "pieces.h"
 
-#include "tetrisbag.h"
+constexpr uint8_t MAX_LOOK_AHEAD = 3; // number of pieces known to the AI, the current one included
 
 class TetrisBag
 {
 private:
 public:
-    uint8_t nPieces;
-    uint8_t nBagLength;
     uint8_t queueLength;
     uint8_t bagIdx;
-    std::vector<uint8_t> bag;
-    std::vector<Piece> piecesQueue;
+    uint8_t bag[numPieces];
+    Piece piecesQueue[MAX_LOOK_AHEAD];
 
-    TetrisBag(uint8_t nPieces, uint8_t nBagLength, uint8_t queueLength):
-        nPieces(nPieces),
-        nBagLength(nBagLength),
-        queueLength(queueLength),
-        bag(nPieces * nBagLength),
-        piecesQueue(queueLength)
+    void init(uint8_t queueLength)
     {
-        init();
-    }
-
-    void init()
-    {
-        //will shuffle the bag at first use
-        bagIdx = nPieces - 1;
-
-        for (uint8_t bagIndex = 0; bagIndex < nPieces * nBagLength; bagIndex++)
-        {
-            bag[bagIndex] = bagIndex % nPieces;
-        }
-
-        //will init the queue
-        for (uint8_t index = 0; index < piecesQueue.size(); index++)
-        {
-            queuePiece();
-        }
+        this->queueLength = queueLength;
+        reset();
     }
 
     void shuffleBag()
     {
         uint8_t temp;
         uint8_t swapIdx;
-        for (int index = nPieces - 1; index > 0; index--)
+        for (int index = numPieces - 1; index > 0; index--)
         {
             //get candidate to swap (Fisher-Yates: the piece may also stay in place)
             swapIdx = rand() % (index + 1);
@@ -75,7 +53,7 @@ public:
     Piece getNextPiece()
     {
         bagIdx++;
-        if (bagIdx >= nPieces)
+        if (bagIdx >= numPieces)
         {
             shuffleBag();
             bagIdx = 0;
@@ -85,20 +63,28 @@ public:
 
     void queuePiece()
     {
-        //move vector to left
-        for (uint8_t i = 1; i < piecesQueue.size(); i++) {
+        //move queue to left
+        for (uint8_t i = 1; i < queueLength; i++) {
             piecesQueue[i - 1] = piecesQueue[i];
         }
-        piecesQueue[piecesQueue.size() - 1] = getNextPiece();
+        piecesQueue[queueLength - 1] = getNextPiece();
     }
 
     void reset()
     {
-        bag.clear();
-        bag.resize(nPieces * nBagLength);
-        piecesQueue.clear();
-        piecesQueue.resize(queueLength);
-        init();
+        //will shuffle the bag at first use
+        bagIdx = numPieces - 1;
+
+        for (uint8_t bagIndex = 0; bagIndex < numPieces; bagIndex++)
+        {
+            bag[bagIndex] = bagIndex;
+        }
+
+        //will init the queue
+        for (uint8_t index = 0; index < queueLength; index++)
+        {
+            queuePiece();
+        }
     }
 };
 

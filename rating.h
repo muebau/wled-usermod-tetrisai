@@ -14,49 +14,17 @@
 #define __RATING_H__
 
 #include <stdint.h>
-#include <float.h>
-#include <stdbool.h>
-#include <math.h>
-#include <vector>
-#include "rating.h"
 
-class Rating
+constexpr uint8_t MAX_GRID_WIDTH = 32; // grid rows are stored as 32 bit masks
+
+// The metrics of the heuristic for one grid. The column heights are kept, so
+// placing a piece can update the rating without scanning the grid.
+struct Rating
 {
-private:
-public:
-    uint8_t minHeight;
-    uint8_t maxHeight;
-    uint16_t holes;
-    uint8_t fullLines;
-    uint16_t bumpiness;
+    uint8_t columnHeights[MAX_GRID_WIDTH];
     uint16_t aggregatedHeight;
-    float score;
-    uint8_t width;
-    std::vector<uint8_t> lineHights;
-
-    Rating(uint8_t width):
-        width(width),
-        lineHights(width)
-    {
-        reset();
-    }
-
-    void reset()
-    {
-        this->minHeight = 0;
-        this->maxHeight = 0;
-
-        for (uint8_t line = 0; line < this->width; line++)
-        {
-            this->lineHights[line] = 0;
-        }
-
-        this->holes = 0;
-        this->fullLines = 0;
-        this->bumpiness = 0;
-        this->aggregatedHeight = 0;
-        this->score = -FLT_MAX;
-    }
+    uint16_t holes;
+    uint16_t bumpiness;
 };
 
 #endif /* __RATING_H__ */

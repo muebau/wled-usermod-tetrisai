@@ -13,11 +13,11 @@
 #ifndef __GRIDCOLOR_H__
 #define __GRIDCOLOR_H__
 #include <stdint.h>
-#include <stdbool.h>
-#include <vector>
+#include <string.h>
 #include "gridbw.h"
-#include "gridcolor.h"
 
+// One color index per cell (0 = empty), plus the black and white version of the grid.
+// The pixels are not owned by the grid: the caller provides the memory (see TetrisAIGame::attach()).
 class GridColor
 {
 private:
@@ -25,46 +25,29 @@ public:
     uint8_t width;
     uint8_t height;
     GridBW gridBW;
-    std::vector<uint8_t> pixels;
+    uint8_t* pixels;
 
-    GridColor(uint8_t width, uint8_t height):
-        width(width),
-        height(height),
-        gridBW(width, height),
-        pixels(width* height)
-    {}
-
-    void clear()
+    void placePiece(const Piece* piece, uint8_t x, uint8_t y)
     {
-        for (uint8_t y = 0; y < height; y++)
+        const PieceShape& shape = piece->getShape();
+        for (uint8_t pieceY = 0; pieceY < shape.height; pieceY++)
         {
-            gridBW.pixels[y] = 0x0;
-            for (int8_t x = 0; x < width; x++)
-            {
-                *getPixel(x, y) = 0;
-            }
-        }
-    }
-
-    void placePiece(Piece* piece, uint8_t x, uint8_t y)
-    {
-        for (uint8_t pieceY = 0; pieceY < piece->getRotation().height; pieceY++)
-        {
-            for (uint8_t pieceX = 0; pieceX < piece->getRotation().width; pieceX++)
+            for (uint8_t pieceX = 0; pieceX < shape.width; pieceX++)
             {
                 if (piece->getPixel(pieceX, pieceY))
                 {
-                    *getPixel(x + pieceX, y + pieceY) = piece->pieceData->colorIndex;
+                    *getPixel(x + pieceX, y + pieceY) = piece->getData().colorIndex;
                 }
             }
         }
     }
 
-    void erasePiece(Piece* piece, uint8_t x, uint8_t y)
+    void erasePiece(const Piece* piece, uint8_t x, uint8_t y)
     {
-        for (uint8_t pieceY = 0; pieceY < piece->getRotation().height; pieceY++)
+        const PieceShape& shape = piece->getShape();
+        for (uint8_t pieceY = 0; pieceY < shape.height; pieceY++)
         {
-            for (uint8_t pieceX = 0; pieceX < piece->getRotation().width; pieceX++)
+            for (uint8_t pieceX = 0; pieceX < shape.width; pieceX++)
             {
                 if (piece->getPixel(pieceX, pieceY))
                 {
@@ -80,7 +63,7 @@ public:
         //from "height - 1" to "0", so from bottom row to top
         for (uint8_t y = height; y-- > 0; )
         {
-            if (gridBW.isLineReadyForRemoval(y))
+            if (gridBW.isLineFull(y))
             {
                 offset++;
                 for (uint8_t x = 0; x < width; x++)
@@ -110,28 +93,10 @@ public:
         return &pixels[y * width + x];
     }
 
-    void sync()
-    {
-        for (uint8_t y = 0; y < height; y++)
-        {
-            gridBW.pixels[y] = 0x0;
-            for (int8_t x = 0; x < width; x++)
-            {
-                gridBW.pixels[y] <<= 1;
-                if (*getPixel(x, y) != 0)
-                {
-                    gridBW.pixels[y] |= 0x1;
-                }
-            }
-        }
-    }
-
     void reset()
     {
+        memset(pixels, 0, width * height);
         gridBW.reset();
-        pixels.clear();
-        pixels.resize(width* height);
-        clear();
     }
 };
 
