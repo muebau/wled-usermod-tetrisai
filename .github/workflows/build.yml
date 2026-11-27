@@ -1,4 +1,4 @@
-name: Build
+name: Build and test
 
 on:
   push:
@@ -9,6 +9,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  host-test:
+    name: Game logic test (sanitizers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # WLED builds use C++11 (ESP32 with IDF V4), C++17 (ESP8266) and C++23 (ESP32 with IDF V5)
+      - name: Build and run
+        run: |
+          g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test
+          ./host_test
+          g++ -std=gnu++17 -Wall -fsyntax-only -I. test/host_test.cpp
+          g++ -std=gnu++2b -Wall -fsyntax-only -I. test/host_test.cpp
+
   build:
     name: Build against WLED ${{ matrix.wled }} (${{ matrix.env }})
     runs-on: ubuntu-latest

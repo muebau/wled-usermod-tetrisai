@@ -1,0 +1,152 @@
+// Host test for the TetrisAI game logic (no WLED needed).
+// g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test && ./host_test
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+#include "tetrisaigame.h"
+
+static int failures = 0;
+
+static void check(bool condition, const char* what)
+{
+  if (!condition)
+  {
+    printf("FAILED: %s\n", what);
+    failures++;
+  }
+}
+
+// a game and its buffer, zero-initialised like WLED's segment data
+struct TestGame
+{
+  std::vector<uint8_t> memory;
+  TetrisAIGame* game;
+  uint8_t* buffer;
+
+  TestGame(uint8_t width, uint8_t height, uint8_t nLookAhead, uint8_t beamWidth = 0)
+    : memory(sizeof(TetrisAIGame) + TetrisAIGame::bufferSize(width, height, nLookAhead), 0)
+  {
+    game = reinterpret_cast<TetrisAIGame*>(memory.data());
+    buffer = memory.data() + sizeof(TetrisAIGame);
+    game->init(width, height, nLookAhead, buffer);
+    game->ai.beamWidth = beamWidth;
+  }
+
+  // a byte copy of the whole state, as WLED makes it for transitions
+  TestGame(const TestGame& other) : memory(other.memory)
+  {
+    game = reinterpret_cast<TetrisAIGame*>(memory.data());
+    buffer = memory.data() + sizeof(TetrisAIGame);
+  }
+
+  // one poll the way the effect does it: re-attach, finish line clears and searches
+  void poll(bool mistake = false)
+  {
+    game->attach(buffer);
+    if (game->state == TetrisAIGame::FIND_BEST_MOVE)
+    {
+      game->ai.findWorstMove = mistake;
+      while (game->state == TetrisAIGame::FIND_BEST_MOVE)
+      {
+        game->poll();
+      }
+      return;
+    }
+    game->poll();
+  }
+};
+
+// plays until `pieces` moves have been made, returns a checksum of the moves
+static unsigned long play(TestGame& test, long pieces, int mistakeEvery, long* gameOvers)
+{
+  unsigned long checksum = 0;
+  long moves = 0;
+  while (moves < pieces)
+  {
+    if (test.game->state == TetrisAIGame::FIND_BEST_MOVE)
+    {
+      moves++;
+      test.poll(mistakeEvery && moves % mistakeEvery == 0);
+      const Piece& piece = test.game->bag.piecesQueue[0];
+      checksum = checksum * 31 + piece.x * 7 + piece.rotation * 3 + piece.landingY;
+      continue;
+    }
+    if (test.game->state == TetrisAIGame::GAME_OVER && gameOvers)
+    {
+      (*gameOvers)++;
+    }
+    test.poll();
+  }
+  return checksum;
+}
+
+// the AI drops a vertical I into a well and clears 4 lines
+static void testCompleteLines()
+{
+  TestGame test(4, 8, 1);
+  TetrisAIGame* game = test.game;
+  GridBW& grid = game->grid.gridBW;
+  for (uint8_t row = grid.height - 4; row < grid.height; row++)
+  {
+    grid.pixels[row] = 0b1110; // rightmost column empty
+  }
+  game->bag.piecesQueue[0] = Piece(0); // I
+  game->ai.startSearch(grid, game->bag.piecesQueue, game->searchGrids);
+  while (!game->ai.searchStep(grid.width, grid.height, game->bag.piecesQueue, 1, game->searchGrids))
+  {
+  }
+  const Piece& piece = game->bag.piecesQueue[0];
+  check(piece.rotation == 0 && piece.x == 3 && piece.landingY == grid.height - 4, "vertical I into the well");
+}
+
+// a byte copy of a running game continues exactly like the original
+static void testMemcpyCopy()
+{
+  TestGame original(10, 20, 3);
+  play(original, 50, 0, nullptr);
+  while (original.game->state != TetrisAIGame::FIND_BEST_MOVE) original.poll();
+  original.poll(); // finish one search
+  TestGame copy(original);
+  unsigned int seed = rand();
+  srand(seed);
+  unsigned long a = play(original, 200, 5, nullptr);
+  srand(seed);
+  unsigned long b = play(copy, 200, 5, nullptr);
+  check(a == b, "a byte copy of the game plays the same moves");
+}
+
+int main()
+{
+  srand(1);
+  testCompleteLines();
+  testMemcpyCopy();
+
+  struct { uint8_t width, height, lookAhead, beam; long pieces; int mistakeEvery; } runs[] = {
+    { 10, 20, 1, 0, 20000, 0 },
+    { 10, 20, 2, 0, 5000, 0 },
+    { 10, 20, 3, 0, 300, 0 },
+    { 10, 20, 3, 4, 3000, 0 },
+    { 2, 16, 3, 0, 3000, 0 },
+    { 3, 16, 3, 0, 3000, 0 },
+    { 4, 8, 2, 0, 5000, 0 },
+    { 32, 16, 1, 0, 3000, 0 },
+    { 32, 8, 2, 0, 2000, 0 },
+    { 32, 8, 3, 8, 2000, 0 },
+    { 8, 251, 1, 0, 3000, 0 },
+    { 5, 1, 2, 0, 3000, 0 },
+    { 10, 20, 2, 0, 5000, 3 },
+    { 6, 10, 3, 2, 2000, 2 },
+  };
+  for (auto& run : runs)
+  {
+    TestGame test(run.width, run.height, run.lookAhead, run.beam);
+    long gameOvers = 0;
+    play(test, run.pieces, run.mistakeEvery, &gameOvers);
+    printf("%2ux%-3u look ahead %u beam %u mistakes %d: %ld pieces, %ld game overs\n",
+           run.width, run.height, run.lookAhead, run.beam, run.mistakeEvery, run.pieces, gameOvers);
+  }
+
+  printf(failures ? "%d check(s) FAILED\n" : "all checks passed\n", failures);
+  return failures ? 1 : 0;
+}

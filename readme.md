@@ -62,3 +62,13 @@ It is best to set the background color to black 🖤, the border color to light 
 The game grid is limited to a maximum width of 32 and a maximum height of 251 due to the internal structure of the code. On very narrow segments the grid is at least 2 columns wide; the 'next' section gets clipped then. The canvas of the effect will be centred in the segment if the segment exceeds the maximum width or height.
 
 The whole game lives in the effect data of the segment: about 0.6 KB plus (height + 4) × (width + 4 × (look ahead + 2)) bytes. On ESP8266 the effect data of all segments together is limited to 6 KB, so grids larger than about 32×100 are not possible there.
+
+## Development
+
+The game logic (all headers) does not depend on WLED. `test/host_test.cpp` plays many games on a PC with the address and undefined behaviour sanitizers:
+
+```sh
+g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test && ./host_test
+```
+
+The GitHub workflow runs this test (C++11, the oldest standard used by WLED builds) and builds the usermod against WLED `main` and `16_x`.
