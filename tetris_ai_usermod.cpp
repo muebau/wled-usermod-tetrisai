@@ -235,9 +235,9 @@ static void mode_2DTetrisAI()
     tetris->ai.bumpiness = -0.184483f + dui;
   }
 
-  if (tetris->state == TetrisAIGame::CLEAR_LINES && tetris->grid.gridBW.hasFullLines())
+  if (tetris->state == TetrisAIGame::CLEAR_LINES && tetris->grid.gridBW.hasFullLines(HIDDEN_ROWS))
   {
-    // show the full lines for a moment before they are removed
+    // show the full lines for a moment before they are removed (lines in the hidden rows go at once)
     if (tetrisai_data->clearingStartTime == 0) {
       tetrisai_data->clearingStartTime = strip.now;
     }

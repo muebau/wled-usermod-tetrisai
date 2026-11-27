@@ -60,9 +60,9 @@ public:
         return pixels[y] == fullLine();
     }
 
-    bool hasFullLines() const
+    bool hasFullLines(uint8_t firstRow = 0) const
     {
-        for (uint8_t row = 0; row < height; row++)
+        for (uint8_t row = firstRow; row < height; row++)
         {
             if (isLineFull(row))
             {

@@ -121,12 +121,12 @@ public:
                 }
                 else
                 {
-                    state = CLEAR_LINES;
+                    state = GET_NEXT_PIECE;
                 }
                 break;
             case CLEAR_LINES:
                 grid.cleanupFullLines();
-                state = GET_NEXT_PIECE;
+                state = TEST_GAME_OVER;
                 break;
             case GET_NEXT_PIECE:
                 bag.queuePiece();
@@ -145,7 +145,9 @@ public:
             case ANIMATE_MOVE:
                 if (!animateFall(false))
                 {
-                    state = TEST_GAME_OVER;
+                    // complete lines are removed before the game over test: a piece that sticks
+                    // into the hidden rows does not end the game if its lines are cleared
+                    state = CLEAR_LINES;
                 }
                 break;
             case GAME_OVER:
