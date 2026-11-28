@@ -25,6 +25,11 @@ jobs:
           g++ -std=gnu++17 -Wall -fsyntax-only -I. test/host_test.cpp
           g++ -std=gnu++2b -Wall -fsyntax-only -I. test/host_test.cpp
 
+      - name: Benchmark (short run, only checks that it works)
+        run: |
+          g++ -std=gnu++11 -O2 -Wall -I. test/benchmark.cpp -o benchmark
+          ./benchmark 0.2
+
   build:
     name: Build against WLED ${{ matrix.wled }} (${{ matrix.env }})
     runs-on: ubuntu-latest

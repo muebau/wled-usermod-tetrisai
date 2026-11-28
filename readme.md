@@ -79,4 +79,23 @@ The game logic (all headers) does not depend on WLED. `test/host_test.cpp` plays
 g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test && ./host_test
 ```
 
-The GitHub workflow runs this test (C++11, the oldest standard used by WLED builds) and builds the usermod against WLED `main` and `16_x`.
+`test/benchmark.cpp` measures stones (AI decisions) and complete games per second:
+
+```sh
+g++ -std=gnu++11 -O2 -I. test/benchmark.cpp -o benchmark && ./benchmark
+```
+
+The GitHub workflow runs the host test (C++11, the oldest standard used by WLED builds) and builds the usermod against WLED `main` and `16_x`.
+
+## Performance
+
+Stones per second on a PC (Intel i7-8650U, one core), measured with `test/benchmark.cpp`. For comparison: the [JavaScript Tetris AI](https://github.com/LeeYiyuan/tetrisai) by Yiyuan Lee with the same heuristic (Node.js 20), and this usermod as it was in WLED 0.15.
+
+| Grid / look ahead | JavaScript | WLED 0.15 version | now |
+|---|---|---|---|
+| 10×20 / 2 | 56 | 5,797 | 69,341 |
+| 10×20 / 3 | 1.7 | 273 | 3,465 |
+| 10×16 / 2 (16x16 matrix with preview) | 66 | 6,863 | 70,022 |
+| 32×32 / 3 | about 0.01 | 3.7 | 86 |
+
+On an ESP32 with a 16x16 matrix and look ahead 3, a stone took up to 2.6 s before (WLED was blocked meanwhile); now it takes at most about 90 ms, spread over several frames.
