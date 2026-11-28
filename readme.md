@@ -25,7 +25,9 @@ custom_usermods =
   wled-usermod-tetrisai = https://github.com/muebau/wled-usermod-tetrisai.git
 ```
 
-Coming from the `TetrisAI_v2` usermod that was part of the WLED repository? Replace `TetrisAI_v2` in `custom_usermods` with the entry above. The usermod settings are stored under the new name `TetrisAI` and start with their defaults.
+Then build this environment, e.g. with `pio run -e esp32dev_tetrisai` or by selecting `esp32dev_tetrisai` in the PlatformIO environment selector.
+
+Coming from the `TetrisAI_v2` usermod that was part of the WLED repository? Replace `TetrisAI_v2` in `custom_usermods` with the entry above. The usermod settings are stored under the new name `TetrisAI` and start with their defaults: if you had disabled the line clear flashing, set `noFlashOnClear` again.
 
 Append `#<tag>` to the URL to use a specific release. For local development, clone this repository next to WLED and use `symlink:///absolute/path/to/wled-usermod-tetrisai` instead of the URL.
 
