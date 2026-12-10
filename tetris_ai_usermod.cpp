@@ -12,6 +12,8 @@
 #define USERMOD_ID_TETRISAI USERMOD_ID_UNSPECIFIED
 #endif
 
+namespace tetrisai {
+
 static bool noFlashOnClear = false;
 static uint8_t beamWidth = 0;               // 0: the AI looks in all corners (exhaustive search)
 static constexpr int MIN_GRID_WIDTH = 2;    // narrowest grid in which every piece has a rotation that fits
@@ -378,5 +380,7 @@ public:
 
 const char TetrisAIUsermod::_name[] PROGMEM = "TetrisAI";
 
-static TetrisAIUsermod tetrisAIUsermod;
+} // namespace tetrisai
+
+static tetrisai::TetrisAIUsermod tetrisAIUsermod;
 REGISTER_USERMOD(tetrisAIUsermod);

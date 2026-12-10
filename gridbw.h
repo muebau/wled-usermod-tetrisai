@@ -7,12 +7,14 @@
   ******************************************************************************
 */
 
-#ifndef __GRIDBW_H__
-#define __GRIDBW_H__
+#ifndef TETRISAI_GRIDBW_H
+#define TETRISAI_GRIDBW_H
 
 #include <stdint.h>
 #include <string.h>
 #include "pieces.h"
+
+namespace tetrisai {
 
 // One bit per cell, one 32 bit mask per row (top to bottom), bit (width - 1 - x) is column x.
 // The rows are not owned by the grid: the caller provides the memory (see TetrisAIGame::attach()).
@@ -98,4 +100,6 @@ public:
     }
 };
 
-#endif /* __GRIDBW_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_GRIDBW_H */

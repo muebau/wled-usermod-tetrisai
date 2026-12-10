@@ -7,12 +7,14 @@
   ******************************************************************************
 */
 
-#ifndef __TETRISBAG_H__
-#define __TETRISBAG_H__
+#ifndef TETRISAI_TETRISBAG_H
+#define TETRISAI_TETRISBAG_H
 
 #include <stdint.h>
 #include <stdlib.h>
 #include "pieces.h"
+
+namespace tetrisai {
 
 constexpr uint8_t MAX_LOOK_AHEAD = 3; // number of pieces known to the AI, the current one included
 
@@ -85,4 +87,6 @@ public:
     }
 };
 
-#endif /* __TETRISBAG_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_TETRISBAG_H */

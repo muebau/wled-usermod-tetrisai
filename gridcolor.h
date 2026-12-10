@@ -7,11 +7,13 @@
   ******************************************************************************
 */
 
-#ifndef __GRIDCOLOR_H__
-#define __GRIDCOLOR_H__
+#ifndef TETRISAI_GRIDCOLOR_H
+#define TETRISAI_GRIDCOLOR_H
 #include <stdint.h>
 #include <string.h>
 #include "gridbw.h"
+
+namespace tetrisai {
 
 // One color index per cell (0 = empty), plus the black and white version of the grid.
 // The pixels are not owned by the grid: the caller provides the memory (see TetrisAIGame::attach()).
@@ -97,4 +99,6 @@ public:
     }
 };
 
-#endif /* __GRIDCOLOR_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_GRIDCOLOR_H */

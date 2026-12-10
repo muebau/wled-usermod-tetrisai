@@ -7,10 +7,12 @@
   ******************************************************************************
 */
 
-#ifndef __RATING_H__
-#define __RATING_H__
+#ifndef TETRISAI_RATING_H
+#define TETRISAI_RATING_H
 
 #include <stdint.h>
+
+namespace tetrisai {
 
 constexpr uint8_t MAX_GRID_WIDTH = 32; // grid rows are stored as 32 bit masks
 
@@ -24,4 +26,6 @@ struct Rating
     uint16_t bumpiness;
 };
 
-#endif /* __RATING_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_RATING_H */

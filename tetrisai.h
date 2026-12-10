@@ -7,14 +7,16 @@
   ******************************************************************************
 */
 
-#ifndef __AI_H__
-#define __AI_H__
+#ifndef TETRISAI_H
+#define TETRISAI_H
 
 #include <float.h>
 #include <stdlib.h>
 #include <string.h>
 #include "gridbw.h"
 #include "rating.h"
+
+namespace tetrisai {
 
 constexpr uint8_t MAX_BEAM_WIDTH = 8;
 
@@ -397,4 +399,6 @@ public:
 };
 // AI: end
 
-#endif /* __AI_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_H */

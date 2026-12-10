@@ -7,8 +7,8 @@
   ******************************************************************************
 */
 
-#ifndef __TETRISAIGAME_H__
-#define __TETRISAIGAME_H__
+#ifndef TETRISAIGAME_H
+#define TETRISAIGAME_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -16,6 +16,8 @@
 #include "gridcolor.h"
 #include "tetrisbag.h"
 #include "tetrisai.h"
+
+namespace tetrisai {
 
 constexpr uint8_t HIDDEN_ROWS = 4; // rows on top of the grid where new pieces appear
 
@@ -162,4 +164,6 @@ public:
     }
 };
 
-#endif /* __TETRISAIGAME_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAIGAME_H */

@@ -6,6 +6,8 @@
 #include <vector>
 #include "tetrisaigame.h"
 
+using namespace tetrisai;
+
 static int failures = 0;
 
 static void check(bool condition, const char* what)

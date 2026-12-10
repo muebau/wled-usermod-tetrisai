@@ -7,6 +7,8 @@
 #include <vector>
 #include "tetrisaigame.h"
 
+using namespace tetrisai;
+
 struct Result
 {
   long stones;

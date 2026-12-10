@@ -7,11 +7,13 @@
   ******************************************************************************
 */
 
-#ifndef __PIECES_H__
-#define __PIECES_H__
+#ifndef TETRISAI_PIECES_H
+#define TETRISAI_PIECES_H
 
 #include <stdint.h>
 #include <stdbool.h>
+
+namespace tetrisai {
 
 constexpr uint8_t numPieces = 7;
 
@@ -211,4 +213,6 @@ public:
     }
 };
 
-#endif /* __PIECES_H__ */
+} // namespace tetrisai
+
+#endif /* TETRISAI_PIECES_H */
