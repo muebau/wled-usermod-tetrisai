@@ -29,13 +29,14 @@ public:
     void placePiece(const Piece* piece, uint8_t x, uint8_t y)
     {
         const PieceShape& shape = piece->getShape();
+        uint8_t colorIndex = piece->getColorIndex();
         for (uint8_t pieceY = 0; pieceY < shape.height; pieceY++)
         {
             for (uint8_t pieceX = 0; pieceX < shape.width; pieceX++)
             {
-                if (piece->getPixel(pieceX, pieceY))
+                if (shape.getPixel(pieceX, pieceY))
                 {
-                    *getPixel(x + pieceX, y + pieceY) = piece->getData().colorIndex;
+                    *getPixel(x + pieceX, y + pieceY) = colorIndex;
                 }
             }
         }
@@ -48,7 +49,7 @@ public:
         {
             for (uint8_t pieceX = 0; pieceX < shape.width; pieceX++)
             {
-                if (piece->getPixel(pieceX, pieceY))
+                if (shape.getPixel(pieceX, pieceY))
                 {
                     *getPixel(x + pieceX, y + pieceY) = 0;
                 }

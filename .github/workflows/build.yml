@@ -17,12 +17,14 @@ jobs:
         with:
           persist-credentials: false
 
-      # WLED builds use C++11 (ESP32 with IDF V4), C++17 (ESP8266) and C++23 (ESP32 with IDF V5)
+      # WLED builds use C++11 (ESP32 with IDF V4), C++17 (ESP8266) and C++23 (ESP32 with IDF V5);
+      # TETRISAI_SHAPES_IN_FLASH: the piece shapes are copied from flash, as on ESP8266
       - name: Build and run
         run: |
           g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test
           ./host_test
-          g++ -std=gnu++17 -Wall -fsyntax-only -I. test/host_test.cpp
+          g++ -std=gnu++17 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -DTETRISAI_SHAPES_IN_FLASH -I. test/host_test.cpp -o host_test_flash
+          ./host_test_flash
           g++ -std=gnu++2b -Wall -fsyntax-only -I. test/host_test.cpp
 
       - name: Benchmark (short run, only checks that it works)

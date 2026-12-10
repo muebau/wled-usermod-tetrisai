@@ -21,6 +21,10 @@ static constexpr int MAX_GRID_HEIGHT = 251; // 255 minus the 4 hidden rows on to
 static constexpr unsigned GAME_OVER_HOLD_MS = 1000; // show the filled field this long before a new game starts
 static constexpr unsigned LINE_CLEAR_MS = 750;      // show full lines this long before they are removed
 
+// keys of the usermod settings
+static const char _noFlashOnClear[] PROGMEM = "noFlashOnClear";
+static const char _beamWidth[] PROGMEM = "beamWidth";
+
 // The segment data holds this header followed by the grids of the game (see TetrisAIGame::attach()).
 typedef struct TetrisAI_data
 {
@@ -114,14 +118,14 @@ static void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
 
       const Piece& piece = tetris->bag.piecesQueue[nextPieceIdx];
       const PieceShape& shape = piece.getShape();
+      uint8_t colIdx = (piece.getColorIndex() * 32) + tetrisai_data->colorOffset;
 
       for (uint8_t pieceY = 0; pieceY < shape.height; pieceY++)
       {
         for (uint8_t pieceX = 0; pieceX < shape.width; pieceX++)
         {
-          if (piece.getPixel(pieceX, pieceY))
+          if (shape.getPixel(pieceX, pieceY))
           {
-            uint8_t colIdx = ((piece.getData().colorIndex * 32) + tetrisai_data->colorOffset);
             SEGMENT.setPixelColorXY(tetrisai_data->segOffsetX + piecesOffsetX + pieceX, tetrisai_data->segOffsetY + piecesOffsetY + pieceNbrOffsetY + pieceY, ColorFromPalette(SEGPALETTE, colIdx, 255, NOBLEND));
           }
         }
@@ -348,16 +352,16 @@ public:
   void addToConfig(JsonObject& root) override
   {
     JsonObject top = root.createNestedObject(FPSTR(_name));
-    top["noFlashOnClear"] = noFlashOnClear;
-    top["beamWidth"] = beamWidth;
+    top[FPSTR(_noFlashOnClear)] = noFlashOnClear;
+    top[FPSTR(_beamWidth)] = beamWidth;
   }
 
   bool readFromConfig(JsonObject& root) override
   {
     JsonObject top = root[FPSTR(_name)];
     bool configComplete = !top.isNull();
-    configComplete &= getJsonValue(top["noFlashOnClear"], noFlashOnClear);
-    configComplete &= getJsonValue(top["beamWidth"], beamWidth);
+    configComplete &= getJsonValue(top[FPSTR(_noFlashOnClear)], noFlashOnClear);
+    configComplete &= getJsonValue(top[FPSTR(_beamWidth)], beamWidth);
     if (beamWidth > MAX_BEAM_WIDTH) beamWidth = MAX_BEAM_WIDTH;
     return configComplete;
   }

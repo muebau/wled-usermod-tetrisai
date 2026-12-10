@@ -79,13 +79,15 @@ The game logic (all headers) does not depend on WLED. `test/host_test.cpp` plays
 g++ -std=gnu++11 -g -O1 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. test/host_test.cpp -o host_test && ./host_test
 ```
 
+Add `-DTETRISAI_SHAPES_IN_FLASH` to test the variant used on ESP8266, which keeps the piece shapes in flash and copies them when needed.
+
 `test/benchmark.cpp` measures stones (AI decisions) and complete games per second:
 
 ```sh
 g++ -std=gnu++11 -O2 -I. test/benchmark.cpp -o benchmark && ./benchmark
 ```
 
-The GitHub workflow runs the host test (C++11, the oldest standard used by WLED builds) and builds the usermod against WLED `main` and `16_x`.
+The GitHub workflow runs the host test (C++11, the oldest standard used by WLED builds, and C++17 with `-DTETRISAI_SHAPES_IN_FLASH`, as on ESP8266) and builds the usermod against WLED `main` and `16_x`.
 
 ## Performance
 

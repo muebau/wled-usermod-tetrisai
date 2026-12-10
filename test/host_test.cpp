@@ -118,9 +118,47 @@ static void testMemcpyCopy()
   check(a == b, "a byte copy of the game plays the same moves");
 }
 
+// the shapes built at compile time match the definition of the pieces
+static void testPieceShapes()
+{
+  for (uint8_t index = 0; index < numPieces; index++)
+  {
+    const PieceData& data = piecesData[index];
+    Piece piece(index);
+    check(piece.getRotationCount() == data.rotCount, "rotation count");
+    check(piece.getColorIndex() == data.colorIndex, "color index");
+    for (uint8_t rotation = 0; rotation < data.rotCount; rotation++)
+    {
+      const PieceRotation& r = data.rotations[rotation];
+      PieceShape shape = piece.getShape(rotation);
+      check(shape.width == r.width && shape.height == r.height, "shape size");
+      int cells = 0;
+      for (uint8_t x = 0; x < r.width; x++)
+      {
+        int top = -1, bottom = -1;
+        for (uint8_t y = 0; y < r.height; y++)
+        {
+          // the rotation is stored bottom-right aligned in a 4x4 box, bit 15 is the top left cell
+          bool cell = (r.rows >> (15 - 4 * (4 - r.height + y) - (4 - r.width + x))) & 0x1;
+          check(shape.getPixel(x, y) == cell, "shape cell");
+          if (cell)
+          {
+            cells++;
+            if (top < 0) top = y;
+            bottom = y;
+          }
+        }
+        check(top == shape.columnTop[x] && bottom == shape.columnBottom[x], "column top and bottom");
+      }
+      check(cells == 4, "a tetromino has 4 cells");
+    }
+  }
+}
+
 int main()
 {
   srand(1);
+  testPieceShapes();
   testCompleteLines();
   testMemcpyCopy();
 

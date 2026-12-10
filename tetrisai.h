@@ -215,7 +215,7 @@ private:
     {
         float scores[MAX_BEAM_WIDTH];
         uint8_t count = 0;
-        for (uint8_t rotation = 0; rotation < piece.getData().rotCount; rotation++)
+        for (uint8_t rotation = 0; rotation < piece.getRotationCount(); rotation++)
         {
             const PieceShape& shape = piece.getShape(rotation);
             for (uint8_t x = 0; x <= grid.width - shape.width; x++)
@@ -306,7 +306,7 @@ private:
             return best;
         }
 
-        for (uint8_t rotation = 0; rotation < piece.getData().rotCount; rotation++)
+        for (uint8_t rotation = 0; rotation < piece.getRotationCount(); rotation++)
         {
             const PieceShape& shape = piece.getShape(rotation);
             for (uint8_t x = 0; x <= grid.width - shape.width; x++)
