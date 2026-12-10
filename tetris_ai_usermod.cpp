@@ -149,11 +149,13 @@ static void mode_2DTetrisAI()
 
   const uint16_t cols = SEGMENT.virtualWidth();
   const uint16_t rows = SEGMENT.virtualHeight();
-  const bool showNext = SEGMENT.check1;
-  const bool showBorder = SEGMENT.check2;
 
   //range 0 - 2 (not including current)
   uint8_t nLookAhead = SEGMENT.intensity ? (SEGMENT.intensity >> 7) + 2 : 1;
+
+  // without look ahead there are no next pieces to show; the border belongs to the 'next' section
+  const bool showNext = SEGMENT.check1 && nLookAhead > 1;
+  const bool showBorder = showNext && SEGMENT.check2;
 
   //not more than 32 columns and 251 rows as this is the limit of this implementation
   int gridWidth = cols > MAX_GRID_WIDTH ? MAX_GRID_WIDTH : cols;

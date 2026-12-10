@@ -53,8 +53,8 @@ It is best to set the background color to black 🖤, the border color to light 
 
 #### Checkboxes
 
-* show next: if true, a space of 5 pixels from the right will be used to show the next pieces. Otherwise the whole segment is used for the grid.
-* show border: if true an additional column of 1 pixel is used to draw a border between the grid and the next pieces
+* show next: if true, a space of 5 pixels from the right will be used to show the next pieces. Otherwise the whole segment is used for the grid. Has no effect with a look ahead of 0, as there are no next pieces to show.
+* show border: if true an additional column of 1 pixel is used to draw a border between the grid and the next pieces (only together with show next)
 * mistakes: if true, the worst decision will be made every few moves instead of the best (see above).
 
 ### Usermod settings
