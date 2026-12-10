@@ -139,7 +139,7 @@ static void drawGrid(TetrisAIGame* tetris, TetrisAI_data* tetrisai_data)
 ////////////////////////////
 static void mode_2DTetrisAI()
 {
-  if (!strip.isMatrix)
+  if (!strip.isMatrix || !SEGMENT.is2D())
   {
     // not a 2D set-up
     SEGMENT.fill(SEGCOLOR(0));
