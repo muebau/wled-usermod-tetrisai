@@ -8,6 +8,9 @@ on:
     - cron: '0 4 * * 1'   # weekly, Monday 04:00 UTC: catch changes in WLED
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   host-test:
     name: Game logic test (sanitizers)

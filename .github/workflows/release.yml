@@ -1,6 +1,6 @@
 name: Release firmware and web installer
 
-# Builds the latest official WLED release with this usermod, attaches the firmware
+# Builds the newest official WLED release (16 or newer) with this usermod, attaches the firmware
 # to the GitHub release of this repository and publishes the web installer on
 # GitHub Pages (the firmware is hosted next to the page, as ESP Web Tools needs it
 # on the same origin).
@@ -15,10 +15,9 @@ on:
     - cron: '0 5 * * 2'   # Tuesday 05:00 UTC
   workflow_dispatch:
 
+# only the publish job needs to write
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release
@@ -39,8 +38,18 @@ jobs:
           EVENT: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manifest.json
+          MIN_WLED_MAJOR: 16   # first WLED version with usermods as PlatformIO libraries
         run: |
-          wled=$(gh api repos/wled/WLED/releases/latest --jq .tag_name)
+          # the highest WLED release (not simply the one marked "latest": that could be a maintenance
+          # release of an older version) that this usermod can be built with
+          wled=$(gh api 'repos/wled/WLED/releases?per_page=100' \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+            | awk -v min="$MIN_WLED_MAJOR" '{ v = $0; sub(/^v/, "", v); if (v + 0 >= min) print }' \
+            | sort -V | tail -n 1)
+          if [ -z "$wled" ]; then
+            echo "::error::no WLED release $MIN_WLED_MAJOR or newer found"
+            exit 1
+          fi
           if [ "$EVENT" = "release" ]; then
             tag="$RELEASE_TAG"
           else
@@ -129,6 +138,10 @@ jobs:
   publish:
     needs: [prepare, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # attach the firmware to the release
+      pages: write      # deploy the web installer
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -187,7 +200,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
-        run: gh release upload "$TAG" release/*.bin --clobber -R "${{ github.repository }}"
+          REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$TAG" release/*.bin --clobber -R "$REPO"
+          # remove the firmware built with previous WLED versions from this release
+          gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name' | while read -r name; do
+            case "$name" in
+              WLED_*_TetrisAI_*.bin)
+                if [ ! -e "release/$name" ]; then
+                  echo "removing $name"
+                  gh release delete-asset "$TAG" "$name" -y -R "$REPO"
+                fi
+                ;;
+            esac
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:
