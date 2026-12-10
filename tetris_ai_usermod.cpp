@@ -15,14 +15,15 @@
 namespace tetrisai {
 
 static bool noFlashOnClear = false;
+static uint16_t lineClearDelay = 750;       // ms the complete lines are shown before they are removed, 0: at once
 static uint8_t beamWidth = 0;               // 0: the AI looks in all corners (exhaustive search)
 static constexpr int MIN_GRID_WIDTH = 2;    // narrowest grid in which every piece has a rotation that fits
 static constexpr int MAX_GRID_HEIGHT = 251; // 255 minus the 4 hidden rows on top (row indices are uint8_t)
 static constexpr unsigned GAME_OVER_HOLD_MS = 1000; // show the filled field this long before a new game starts
-static constexpr unsigned LINE_CLEAR_MS = 750;      // show full lines this long before they are removed
 
 // keys of the usermod settings
 static const char _noFlashOnClear[] PROGMEM = "noFlashOnClear";
+static const char _lineClearDelay[] PROGMEM = "lineClearDelay";
 static const char _beamWidth[] PROGMEM = "beamWidth";
 
 // The segment data holds this header followed by the grids of the game (see TetrisAIGame::attach()).
@@ -255,7 +256,7 @@ static void mode_2DTetrisAI()
     if (tetrisai_data->clearingStartTime == 0) {
       tetrisai_data->clearingStartTime = strip.now;
     }
-    if (strip.now - tetrisai_data->clearingStartTime > LINE_CLEAR_MS)
+    if (strip.now - tetrisai_data->clearingStartTime >= lineClearDelay)
     {
       tetrisai_data->clearingStartTime = 0;
       tetris->poll();
@@ -352,6 +353,7 @@ public:
   {
     JsonObject top = root.createNestedObject(FPSTR(_name));
     top[FPSTR(_noFlashOnClear)] = noFlashOnClear;
+    top[FPSTR(_lineClearDelay)] = lineClearDelay;
     top[FPSTR(_beamWidth)] = beamWidth;
   }
 
@@ -360,6 +362,7 @@ public:
     JsonObject top = root[FPSTR(_name)];
     bool configComplete = !top.isNull();
     configComplete &= getJsonValue(top[FPSTR(_noFlashOnClear)], noFlashOnClear);
+    configComplete &= getJsonValue(top[FPSTR(_lineClearDelay)], lineClearDelay);
     configComplete &= getJsonValue(top[FPSTR(_beamWidth)], beamWidth);
     if (beamWidth > MAX_BEAM_WIDTH) beamWidth = MAX_BEAM_WIDTH;
     return configComplete;
@@ -367,7 +370,8 @@ public:
 
   void appendConfigData(Print& settingsScript) override
   {
-    settingsScript.print(F("addInfo('TetrisAI:beamWidth',1,'0 = perfect look ahead, 1-8 = faster: follow only the best moves');"));
+    settingsScript.print(F("addInfo('TetrisAI:lineClearDelay',1,'ms, 0 = remove complete lines at once');"
+                           "addInfo('TetrisAI:beamWidth',1,'0 = perfect look ahead, 1-8 = faster: follow only the best moves');"));
   }
 
   void loop() override

@@ -3,7 +3,7 @@
 This usermod adds a self-playing Tetris game as an 'effect' to [WLED](https://github.com/wled/WLED). It requires WLED 16.0 or newer (usermods as PlatformIO libraries) and a 2D matrix set-up. The effect was tested on an ESP32 4MB with a WS2812B 16x16 matrix.
 
 PHOTOSENSITIVE EPILEPSY WARNING: By default the effect features a flashing animation on line clear. This can be disabled
-from the usermod settings page in WLED.
+from the usermod settings page in WLED (`noFlashOnClear`, or `lineClearDelay` 0).
 
 Licensed under the [EUPL-1.2](LICENSE), like WLED.
 
@@ -60,6 +60,7 @@ It is best to set the background color to black 🖤, the border color to light 
 ### Usermod settings
 
 * noFlashOnClear: show complete lines in grey instead of flashing them before they are removed
+* lineClearDelay: how long complete lines are shown before they are removed, in milliseconds (default 750). 0 removes them at once, without flashing.
 * beamWidth: 0 (default) lets the AI look in all corners: every move of every known piece is rated. 1 - 8 makes the AI follow only this many of the best moves of each piece it looks ahead, which is much faster on wide grids with a look ahead of 2 but plays slightly worse.
 
 ## Best results
