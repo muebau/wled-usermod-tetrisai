@@ -26,12 +26,12 @@ struct TestGame
   TetrisAIGame* game;
   uint8_t* buffer;
 
-  TestGame(uint8_t width, uint8_t height, uint8_t nLookAhead, uint8_t beamWidth = 0)
+  TestGame(uint8_t width, uint8_t height, uint8_t nLookAhead, uint8_t beamWidth = 0, uint32_t seed = 1)
     : memory(sizeof(TetrisAIGame) + TetrisAIGame::bufferSize(width, height, nLookAhead), 0)
   {
     game = reinterpret_cast<TetrisAIGame*>(memory.data());
     buffer = memory.data() + sizeof(TetrisAIGame);
-    game->init(width, height, nLookAhead, buffer);
+    game->init(width, height, nLookAhead, buffer, seed);
     game->ai.beamWidth = beamWidth;
   }
 
@@ -102,7 +102,7 @@ static void testCompleteLines()
   check(piece.rotation == 0 && piece.x == 3 && piece.landingY == grid.height - 4, "vertical I into the well");
 }
 
-// a byte copy of a running game continues exactly like the original
+// a byte copy of a running game continues exactly like the original (the random numbers are part of the game)
 static void testMemcpyCopy()
 {
   TestGame original(10, 20, 3);
@@ -110,10 +110,7 @@ static void testMemcpyCopy()
   while (original.game->state != TetrisAIGame::FIND_BEST_MOVE) original.poll();
   original.poll(); // finish one search
   TestGame copy(original);
-  unsigned int seed = rand();
-  srand(seed);
   unsigned long a = play(original, 200, 5, nullptr);
-  srand(seed);
   unsigned long b = play(copy, 200, 5, nullptr);
   check(a == b, "a byte copy of the game plays the same moves");
 }
@@ -155,10 +152,36 @@ static void testPieceShapes()
   }
 }
 
+// every 7 pieces contain each piece once; the seed selects the sequence
+static void testBag()
+{
+  const uint32_t seeds[] = { 1, 2, 0, 0xffffffff };
+  unsigned long sequences[4];
+  for (int s = 0; s < 4; s++)
+  {
+    TetrisBag bag;
+    bag.init(1, seeds[s]);
+    unsigned long sequence = 0;
+    for (int group = 0; group < 100; group++)
+    {
+      uint8_t seen = 0;
+      for (int i = 0; i < numPieces; i++)
+      {
+        if (group || i) bag.queuePiece();
+        seen |= 1 << bag.piecesQueue[0].pieceIndex;
+        sequence = sequence * 7 + bag.piecesQueue[0].pieceIndex;
+      }
+      check(seen == (1 << numPieces) - 1, "7 different pieces in a bag");
+    }
+    sequences[s] = sequence;
+  }
+  check(sequences[0] != sequences[1] && sequences[2] != sequences[3], "different seeds, different pieces");
+}
+
 int main()
 {
-  srand(1);
   testPieceShapes();
+  testBag();
   testCompleteLines();
   testMemcpyCopy();
 

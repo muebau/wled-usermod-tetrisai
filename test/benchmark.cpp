@@ -22,7 +22,7 @@ static Result play(uint8_t width, uint8_t height, uint8_t lookAhead, uint8_t bea
   std::vector<uint8_t> memory(sizeof(TetrisAIGame) + TetrisAIGame::bufferSize(width, height, lookAhead), 0);
   TetrisAIGame& game = *reinterpret_cast<TetrisAIGame*>(memory.data());
   uint8_t* buffer = memory.data() + sizeof(TetrisAIGame);
-  game.init(width, height, lookAhead, buffer);
+  game.init(width, height, lookAhead, buffer, 1);
   game.ai.beamWidth = beamWidth;
 
   Result result = { 0, 0, 0.0 };
@@ -53,7 +53,6 @@ static Result play(uint8_t width, uint8_t height, uint8_t lookAhead, uint8_t bea
 int main(int argc, char** argv)
 {
   double seconds = argc > 1 ? atof(argv[1]) : 3.0;
-  srand(1);
 
   struct { uint8_t width, height, lookAhead, beam; int mistakeEvery; const char* note; } runs[] = {
     { 10, 20, 1, 0, 0, "standard Tetris grid" },

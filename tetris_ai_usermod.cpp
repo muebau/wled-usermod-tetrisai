@@ -221,7 +221,7 @@ static void mode_2DTetrisAI()
     tetrisai_data->segOffsetX = cols > tetrisai_data->effectWidth ? ((cols - tetrisai_data->effectWidth) / 2) : 0;
     tetrisai_data->segOffsetY = rows > tetrisai_data->effectHeight ? ((rows - tetrisai_data->effectHeight) / 2) : 0;
 
-    tetris->init(gridWidth, gridHeight, nLookAhead, gameBuffer);
+    tetris->init(gridWidth, gridHeight, nLookAhead, gameBuffer, hw_random());
     tetrisai_data->clearingStartTime = 0;
     tetrisai_data->gameOverRows = 0;
     SEGMENT.fill(SEGCOLOR(1));
@@ -345,7 +345,6 @@ private:
 public:
   void setup() override
   {
-    srand(hw_random()); // otherwise every boot plays the same sequence of pieces
     strip.addEffect(255, &mode_2DTetrisAI, _data_FX_MODE_2DTETRISAI);
   }
 

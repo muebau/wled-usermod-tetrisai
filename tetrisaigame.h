@@ -68,7 +68,8 @@ public:
         return rows * sizeof(uint32_t) * (1 + nLookAhead) + rows * width;
     }
 
-    void init(uint8_t width, uint8_t height, uint8_t nLookAhead, uint8_t* buffer)
+    // seed: start of the random piece sequence, e.g. from a hardware random number generator
+    void init(uint8_t width, uint8_t height, uint8_t nLookAhead, uint8_t* buffer, uint32_t seed)
     {
         this->width = width;
         this->height = height;
@@ -79,7 +80,7 @@ public:
         grid.gridBW.height = height + HIDDEN_ROWS;
         attach(buffer);
         grid.reset();
-        bag.init(nLookAhead);
+        bag.init(nLookAhead, seed);
         ai.init();
         state = INIT;
     }
