@@ -2,11 +2,8 @@
   * @file           : gridcolor.h
   * @brief          : contains the tetris grid as 8bit indexed color version
   ******************************************************************************
-  * @attention
-  *
   * Copyright (c) muebau 2023
-  * All rights reserved.</center></h2>
-  *
+  * SPDX-License-Identifier: EUPL-1.2
   ******************************************************************************
 */
 

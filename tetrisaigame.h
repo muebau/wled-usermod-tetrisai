@@ -2,11 +2,8 @@
   * @file           : tetrisaigame.h
   * @brief          : main tetris functions
   ******************************************************************************
-  * @attention
-  *
   * Copyright (c) muebau 2022
-  * All rights reserved.</center></h2>
-  *
+  * SPDX-License-Identifier: EUPL-1.2
   ******************************************************************************
 */
 

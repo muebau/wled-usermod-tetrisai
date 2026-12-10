@@ -2,11 +2,8 @@
   * @file           : gridbw.h
   * @brief          : contains the tetris grid as binary so black and white version
   ******************************************************************************
-  * @attention
-  *
   * Copyright (c) muebau 2023
-  * All rights reserved.</center></h2>
-  *
+  * SPDX-License-Identifier: EUPL-1.2
   ******************************************************************************
 */
 

@@ -1,8 +1,11 @@
+// Tetris AI effect usermod for WLED
+// Copyright (c) muebau
+// SPDX-License-Identifier: EUPL-1.2
+
 #include "wled.h"
 #include <type_traits>
 
 #include "tetrisaigame.h"
-// By: muebau
 
 // the usermod ID is defined in WLED's const.h, in case a WLED version does not have it
 #ifndef USERMOD_ID_TETRISAI

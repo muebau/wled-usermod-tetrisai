@@ -2,11 +2,8 @@
   * @file           : tetrisbag.h
   * @brief          : the tetris implementation of a random piece generator
   ******************************************************************************
-  * @attention
-  *
   * Copyright (c) muebau 2022
-  * All rights reserved.</center></h2>
-  *
+  * SPDX-License-Identifier: EUPL-1.2
   ******************************************************************************
 */
 

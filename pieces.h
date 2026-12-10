@@ -2,11 +2,8 @@
   * @file           : pieces.h
   * @brief          : contains the tetris pieces with their colors indecies
   ******************************************************************************
-  * @attention
-  *
   * Copyright (c) muebau 2022
-  * All rights reserved.</center></h2>
-  *
+  * SPDX-License-Identifier: EUPL-1.2
   ******************************************************************************
 */
 
