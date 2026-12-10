@@ -1,6 +1,6 @@
 /******************************************************************************
   * @file           : pieces.h
-  * @brief          : contains the tetris pieces with their colors indecies
+  * @brief          : contains the tetris pieces with their color indices
   ******************************************************************************
   * Copyright (c) muebau 2022
   * SPDX-License-Identifier: EUPL-1.2

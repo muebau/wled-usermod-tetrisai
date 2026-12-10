@@ -49,7 +49,7 @@ It is best to set the background color to black 🖤, the border color to light 
 * look ahead: how many pieces is the AI allowed to know the next pieces (0 - 2)
 * intelligence: how good the AI will play
 * Rotate color: make the colors shift (rotate) every few moves
-* Mistakes free: how many good moves between mistakes (if enabled, 0 = every move is a mistake)
+* Mistake free: how many good moves between mistakes (if enabled, 0 = every move is a mistake)
 
 #### Checkboxes
 

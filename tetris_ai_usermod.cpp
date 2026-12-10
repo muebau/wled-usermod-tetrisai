@@ -37,7 +37,7 @@ typedef struct TetrisAI_data
   bool      showBorder;
   uint8_t   colorOffset;
   uint8_t   colorInc;
-  uint8_t   mistaceCountdown;
+  uint8_t   mistakeCountdown;
   uint8_t   gameOverRows; // visible rows filled by the game over animation
   uint16_t segcols;
   uint16_t segrows;
@@ -165,7 +165,7 @@ static void mode_2DTetrisAI()
   // do we need space for the 'next' section?
   if (showNext)
   {
-    //does it get to tight?
+    //does it get too tight?
     if (gridWidth + 5 > cols)
     {
       // yes, so make the grid smaller
@@ -203,7 +203,7 @@ static void mode_2DTetrisAI()
   uint16_t msDelayMove = 1024 - (4 * SEGMENT.speed);
   uint16_t msDelayGameOver = msDelayMove / 4;
 
-  //range 0 - 16
+  //range 0 - 15
   tetrisai_data->colorInc = SEGMENT.custom2 >> 4;
 
   bool newGame = false;
@@ -312,14 +312,14 @@ static void mode_2DTetrisAI()
     // "Mistake free" (custom3) is the number of good moves between two mistakes
     if (!tetris->ai.searching)
     {
-      bool mistake = SEGMENT.check3 && tetrisai_data->mistaceCountdown == 0;
+      bool mistake = SEGMENT.check3 && tetrisai_data->mistakeCountdown == 0;
       if (mistake)
       {
-        tetrisai_data->mistaceCountdown = SEGMENT.custom3;
+        tetrisai_data->mistakeCountdown = SEGMENT.custom3;
       }
       else if (SEGMENT.check3)
       {
-        tetrisai_data->mistaceCountdown--;
+        tetrisai_data->mistakeCountdown--;
       }
       tetris->ai.findWorstMove = mistake;
     }

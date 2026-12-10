@@ -38,7 +38,7 @@ private:
         }
         else
         {
-            // eraese last drawing
+            // erase last drawing
             grid.erasePiece(piece, piece->x, piece->y);
 
             //move piece down
